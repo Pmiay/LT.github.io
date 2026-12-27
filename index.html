@@ -414,6 +414,7 @@
     const WHATSAPP_NUMBER = "50764173737";
     const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vQrYcwQYMCKpDBS3PePQiodZYQJEJf60ylw5rhJhwDL5TB6tliyZbZdMVyB-rCmjbq3kc3ULKZPkerQ/pub?output=csv";
 
+    const divisa = '$';
     let allProducts = [];
     let currentCategory = "Todos";
     let currentImages = [];
@@ -558,7 +559,7 @@
         if (product.precio) {
           const tagp = document.createElement("div");
           tagp.className = "price-tag";
-          tagp.textContent = `${product.precio.toFixed(2)}`;
+          tagp.textContent = `${divisa} ${product.precio.toFixed(2)}`;
           card.appendChild(tagp);
         }
 
