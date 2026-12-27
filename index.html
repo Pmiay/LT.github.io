@@ -211,7 +211,7 @@
       position: absolute;
       bottom: 6px;
       right: 6px;
-      background: rgba(180, 233, 56, 0.92);
+      background: rgba(163, 168, 151, 0.92);
       border: 1px solid var(--rosa-claro);
       color: #f01109;
       font-size: 11px;
@@ -558,7 +558,7 @@
         if (product.precio) {
           const tagp = document.createElement("div");
           tagp.className = "price-tag";
-          tagp.textContent = `#${product.precio}`;
+          tagp.textContent = `$${product.precio.toFixed(2)}`;
           card.appendChild(tagp);
         }
 
