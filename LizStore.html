@@ -1,0 +1,1398 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LizStore — Catálogo</title>
+
+    <script>
+        const API_URL = "https://script.google.com/macros/s/AKfycbyFEP_izml3u5p_NxIf8fJDpon7T2lsQcaDy8eqzu6af-ATc-xblEkNya3IHe4oyquJ/exec";
+
+        function apiRequest(data) {
+            return fetch(API_URL, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(data)
+            }).then(r => r.json());
+        }
+    </script>
+
+    <style>
+        :root {
+            --primary: #111827;
+            --accent: #2563eb;
+            --danger: #dc2626;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --border: #e5e7eb;
+        }
+
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, sans-serif;
+        }
+
+        html,
+        body {
+            width: 100%;
+            max-width: 100%;
+            height: 100%;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            background: var(--bg);
+            color: #1f2937;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 14px 18px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.35rem;
+            color: var(--primary);
+        }
+
+        /* --- FILA DE TARJETAS CON PORCENTAJES Y ALTURA COMPLETA EN ESCRITORIO --- */
+        .cards-row {
+            display: flex;
+            gap: 18px;
+            align-items: stretch;
+            flex: 1;
+            min-height: 0;
+            width: 100%;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 16px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 0;
+        }
+
+        /* Mosaico tipo Instagram */
+        .grid-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 4px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 4px;
+        }
+
+        .cards-row>.card {
+            margin-bottom: 0;
+            flex: 1 1 0%;
+            min-width: 0;
+        }
+
+        /* Clases de porcentaje */
+        .card.w-25 {
+            flex: 0 0 calc(25% - 13.5px);
+        }
+
+        .card.w-33 {
+            flex: 0 0 calc(33.333% - 12px);
+        }
+
+        .card.w-50 {
+            flex: 0 0 calc(50% - 9px);
+        }
+
+        .card.w-66 {
+            flex: 0 0 calc(66.666% - 6px);
+        }
+
+        .card.w-75 {
+            flex: 0 0 calc(75% - 4.5px);
+        }
+
+        .form-card {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .inventory-card {
+            overflow: hidden;
+        }
+
+        /* --- CABECERA FIJA DEL INVENTARIO CON BUSCADOR Y FILTRO --- */
+        .inventory-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+            flex-shrink: 0;
+        }
+
+        .inventory-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .inventory-title-wrap h2 {
+            margin: 0;
+            font-size: 1.1rem;
+        }
+
+        .count-pill {
+            font-size: 0.78rem;
+            font-weight: 700;
+            background: #eff6ff;
+            color: var(--accent);
+            padding: 3px 9px;
+            border-radius: 999px;
+        }
+
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            max-width: 480px;
+            min-width: 240px;
+        }
+
+        .search-input-wrap {
+            position: relative;
+            flex: 1.4;
+            min-width: 0;
+        }
+
+        .search-input-wrap input {
+            padding: 8px 30px 8px 11px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            height: 38px;
+        }
+
+        .search-clear-btn {
+            position: absolute;
+            right: 6px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            color: #9ca3af;
+            border: none;
+            padding: 2px 6px;
+            font-size: 1rem;
+            cursor: pointer;
+            display: none;
+            line-height: 1;
+        }
+
+        .search-clear-btn:hover {
+            color: #374151;
+        }
+
+        .filter-bar select {
+            flex: 1;
+            padding: 7px 10px;
+            font-size: 0.9rem;
+            border-radius: 8px;
+            height: 38px;
+            min-width: 130px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 12px;
+            align-items: start;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            min-width: 0;
+        }
+
+        label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #374151;
+        }
+
+        input,
+        select,
+        textarea {
+            padding: 11px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 16px;
+            background: #fff;
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            line-height: 1.35;
+        }
+
+        textarea#nombre {
+            resize: none;
+            overflow-y: hidden;
+            min-height: 45px;
+            font-family: inherit;
+        }
+
+        input:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        input[type="file"] {
+            padding: 10px;
+            background: #f8fafc;
+            border: 1px dashed #94a3b8;
+        }
+
+        /* --- COMBOBOX RESPONSIVO (ESCRITORIO + BOTTOM SHEET MÓVIL) --- */
+        .combo-wrap {
+            position: relative;
+            width: 100%;
+        }
+
+        .combo-wrap input {
+            padding-right: 38px;
+        }
+
+        .combo-arrow {
+            position: absolute;
+            right: 0;
+            top: 0;
+            bottom: 0;
+            width: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            cursor: pointer;
+            font-size: 0.95rem;
+            user-select: none;
+        }
+
+        .combo-list {
+            display: none;
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 0;
+            right: 0;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12);
+            max-height: 220px;
+            overflow-y: auto;
+            z-index: 1000;
+            margin: 0;
+            padding: 4px 0;
+            list-style: none;
+        }
+
+        .combo-list.show {
+            display: block;
+        }
+
+        .combo-list li {
+            padding: 11px 14px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            color: #1f2937;
+            border-bottom: 1px solid #f9fafb;
+        }
+
+        .combo-list li:last-child {
+            border-bottom: none;
+        }
+
+        .combo-list li:hover,
+        .combo-list li:active {
+            background: #eff6ff;
+            color: var(--accent);
+            font-weight: 600;
+        }
+
+        .combo-sheet-header {
+            display: none;
+        }
+
+        .combo-backdrop {
+            display: none;
+        }
+
+        .img-preview-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .thumb-wrap {
+            position: relative;
+            width: 70px;
+            height: 70px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+        }
+
+        .thumb-wrap img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .thumb-del {
+            position: absolute;
+            top: 3px;
+            right: 3px;
+            background: rgba(220, 38, 38, 0.95);
+            color: #fff;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 16px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fff;
+            flex: 1;
+        }
+
+        .btn-primary:disabled {
+            background: #93c5fd;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: #fff;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+
+        .btn-edit {
+            background: #f59e0b;
+            color: #fff;
+            padding: 8px 12px;
+            font-size: 0.85rem;
+        }
+
+        /* --- TOGGLE BUTTON DE ESTADO (TARJETA Y TABLA) --- */
+        .status-toggle-wrap {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .status-toggle-label {
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 3px 8px;
+            border-radius: 999px;
+            transition: background-color 0.2s, color 0.2s;
+        }
+
+        .status-toggle-label.is-disp {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-toggle-label.is-agot {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 44px;
+            height: 24px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+            position: absolute;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #ef4444;
+            transition: 0.25s;
+            border-radius: 999px;
+        }
+
+        .slider::before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: #ffffff;
+            transition: 0.25s;
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+        }
+
+        .switch input:checked+.slider {
+            background-color: #16a34a;
+        }
+
+        .switch input:checked+.slider::before {
+            transform: translateX(20px);
+        }
+
+        .switch input:disabled+.slider {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        /* --- EDICIÓN DIRECTA DE PRECIO EN TARJETA --- */
+        .inline-price-box {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 2px;
+        }
+
+        .m-card-price {
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: var(--accent);
+            margin: 0;
+            padding: 4px 8px;
+            border-radius: 6px;
+            background: #eff6ff;
+            border: 1px dashed #93c5fd;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .m-card-price::after {
+            content: "✎";
+            font-size: 0.8rem;
+            opacity: 0.75;
+        }
+
+        .inline-price-editor {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .inline-price-editor input {
+            width: 96px;
+            padding: 6px 8px;
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--primary);
+            border: 2px solid var(--accent);
+            border-radius: 6px;
+        }
+
+        .btn-price-ok {
+            background: #16a34a;
+            color: #fff;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 700;
+        }
+
+        .btn-price-cancel {
+            background: #e5e7eb;
+            color: #374151;
+            padding: 6px 9px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+        }
+
+        #statusBar {
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            display: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            flex-shrink: 0;
+        }
+
+        .status-info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-err {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* VISTA ESCRITORIO: SCROLL VERTICAL EXCLUSIVO EN LA TABLA */
+        .desktop-table-wrap {
+            display: block;
+            width: 100%;
+            flex: 1;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+        }
+
+        .mobile-cards-wrap {
+            display: none;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.92rem;
+        }
+
+        th,
+        td {
+            padding: 11px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border);
+        }
+
+        th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #4b5563;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            box-shadow: 0 1px 0 var(--border);
+        }
+
+        .table-imgs {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .table-imgs img {
+            width: 44px;
+            height: 44px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+        }
+
+        /* VISTA MÓVIL: SCROLL NATURAL EN EL CONTENEDOR */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+                overflow-y: auto;
+                overflow-x: hidden;
+                -webkit-overflow-scrolling: touch;
+                display: block;
+            }
+
+            .cards-row {
+                flex-direction: column;
+                gap: 14px;
+                height: auto;
+            }
+
+            .cards-row>.card,
+            .card.w-25,
+            .card.w-33,
+            .card.w-50,
+            .card.w-66,
+            .card.w-75 {
+                flex: none;
+                width: 100%;
+                margin-bottom: 14px;
+            }
+
+            .form-card,
+            .inventory-card {
+                overflow: visible;
+            }
+
+            .card {
+                padding: 14px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .btn-row {
+                flex-direction: column;
+            }
+
+            .btn-row button {
+                width: 100%;
+                padding: 14px;
+                font-size: 1rem;
+            }
+
+            .inventory-header {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .filter-bar {
+                max-width: 100%;
+                min-width: 0;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .search-input-wrap input,
+            .filter-bar select {
+                height: 42px;
+                font-size: 16px;
+            }
+
+            /* PANEL FLOTANTE INFERIOR PARA MÓVIL (EVITA CONFLICTO CON TECLADO ANDROID) */
+            .combo-backdrop.show {
+                display: block;
+                position: fixed;
+                inset: 0;
+                background: rgba(17, 24, 39, 0.45);
+                z-index: 9998;
+            }
+
+            .combo-list.show {
+                position: fixed;
+                top: auto;
+                bottom: 0;
+                left: 0;
+                right: 0;
+                max-height: 45vh;
+                border-radius: 16px 16px 0 0;
+                border: none;
+                box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.22);
+                z-index: 9999;
+                padding: 0 0 16px 0;
+            }
+
+            .combo-sheet-header {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 12px 16px;
+                background: #f9fafb;
+                border-bottom: 1px solid var(--border);
+                position: sticky;
+                top: 0;
+                font-weight: 700;
+                font-size: 0.92rem;
+                color: var(--primary);
+            }
+
+            .combo-sheet-close {
+                background: var(--accent);
+                color: #ffffff;
+                padding: 7px 14px;
+                border-radius: 6px;
+                font-size: 0.85rem;
+                font-weight: 600;
+            }
+
+            .combo-list li {
+                padding: 14px 16px;
+                font-size: 1rem;
+            }
+
+            .desktop-table-wrap {
+                display: none !important;
+            }
+
+            .mobile-cards-wrap {
+                display: flex;
+                flex-direction: column;
+                gap: 12px;
+                width: 100%;
+            }
+
+            .m-card {
+                border: 1px solid var(--border);
+                border-radius: 10px;
+                padding: 12px;
+                background: #ffffff;
+                width: 100%;
+            }
+
+            .m-card-top {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                border-bottom: 1px solid #f3f4f6;
+                padding-bottom: 8px;
+                margin-bottom: 10px;
+            }
+
+            .m-card-id {
+                font-weight: 700;
+                font-size: 0.95rem;
+                color: var(--primary);
+            }
+
+            .m-card-body {
+                display: flex;
+                gap: 12px;
+                align-items: flex-start;
+            }
+
+            .m-card-photos {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 6px;
+                max-width: 115px;
+                flex-shrink: 0;
+            }
+
+            .m-card-photos img {
+                width: 52px;
+                height: 52px;
+                object-fit: cover;
+                border-radius: 6px;
+                border: 1px solid var(--border);
+            }
+
+            .m-card-info {
+                flex: 1;
+                min-width: 0;
+            }
+
+            .m-card-title {
+                font-weight: 700;
+                font-size: 1rem;
+                color: #111827;
+                margin: 0 0 4px 0;
+                word-wrap: break-word;
+            }
+
+            .m-card-cat {
+                font-size: 0.85rem;
+                color: #6b7280;
+                margin: 0 0 6px 0;
+            }
+
+            .m-card-actions {
+                display: flex;
+                gap: 8px;
+                margin-top: 12px;
+                padding-top: 10px;
+                border-top: 1px solid #f3f4f6;
+            }
+
+            .m-card-actions button {
+                flex: 1;
+                padding: 10px;
+                font-size: 0.92rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container" id="mainContainer">
+        <header>
+            <h1>LizStore &mdash; Catálogo</h1>
+            <span style="font-size:0.82rem;color:#6b7280;background:#e5e7eb;padding:4px 10px;border-radius:99px;">Hoja:
+                <strong>item</strong></span>
+        </header>
+
+        <div id="statusBar"></div>
+
+        <div class="cards-row">
+
+            <!-- TARJETA IZQUIERDA -->
+            <div class="card w-33 form-card" id="formCard">
+                <h2 id="formTitle">Agregar Nuevo Producto</h2>
+
+                <form id="itemForm">
+                    <input type="hidden" id="id_registro">
+
+                    <div class="form-grid">
+                        <div class="grid-container">
+
+                            <div class="form-group">
+                                <label for="id">ID / SKU *</label>
+                                <input type="text" id="id" required placeholder="Ej. LIZ-001">
+                            </div>
+
+                            <div class="form-group">
+                                <label for="categoria">Categoría *</label>
+                                <div class="combo-wrap">
+                                    <input type="text" id="categoria" required autocomplete="off">
+                                    <span class="combo-arrow" id="catArrow">&#9662;</span>
+                                    <div class="combo-backdrop" id="catBackdrop"></div>
+                                    <ul class="combo-list" id="lista-categorias"></ul>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="grid-container">
+                            <div class="form-group">
+                                <label for="estado">Estado *</label>
+                                <select id="estado">
+                                    <option value="Disponible">Disponible</option>
+                                    <option value="Agotado">Agotado</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="precio">Precio</label>
+                                <input type="number" id="precio" step="0.01" inputmode="decimal">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="nombre">Nombre del Producto *</label>
+                            <textarea id="nombre" rows="1" required></textarea>
+                        </div>
+
+                    </div>
+
+                    <div class="form-group">
+                        <label for="fileInput">Imágenes</label>
+                        <input type="file" id="fileInput" accept="image/*" multiple>
+                        <div id="existingImagesBox" class="img-preview-box"></div>
+                        <div id="newImagesBox" class="img-preview-box"></div>
+                    </div>
+
+                    <div class="btn-row">
+                        <button type="submit" id="saveBtn" class="btn-primary">Guardar Producto</button>
+                        <button type="button" id="cancelBtn" class="btn-secondary" style="display:none;"
+                            onclick="resetForm()">Cancelar Edición</button>
+                    </div>
+
+                </form>
+            </div>
+
+            <!-- TARJETA DERECHA -->
+            <div class="card inventory-card">
+
+                <div class="inventory-header">
+                    <div class="inventory-title-wrap">
+                        <h2>Inventario Actual</h2>
+                        <span class="count-pill" id="inventoryCount">0</span>
+                    </div>
+
+                    <div class="filter-bar">
+                        <div class="search-input-wrap">
+                            <input type="text" id="searchInput" placeholder="Buscar..." autocomplete="off">
+                            <button type="button" id="clearSearchBtn" class="search-clear-btn">&times;</button>
+                        </div>
+
+                        <select id="categoryFilter">
+                            <option value="">Todas las categorías</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="desktop-table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Fotos</th>
+                                <th>Nombre</th>
+                                <th>Categoría</th>
+                                <th>Precio</th>
+                                <th>Estado</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="desktopTableBody">
+                            <tr>
+                                <td colspan="7" style="text-align:center;">Cargando inventario...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="mobileCardsBody" class="mobile-cards-wrap">
+                    <div style="text-align:center;color:#6b7280;padding:15px;">Cargando inventario...</div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allItems = [];
+        let keptImages = [];
+        let deletedPublicIds = [];
+        let newCompressedFiles = [];
+        let categoriasDisponibles = [];
+        let writingNewCategory = false;
+
+        window.onload = loadItems;
+
+        function showStatus(msg, isError = false) {
+            const bar = document.getElementById('statusBar');
+            bar.textContent = msg;
+            bar.className = isError ? 'status-err' : 'status-info';
+            bar.style.display = 'block';
+            if (!isError) setTimeout(() => bar.style.display = 'none', 4000);
+        }
+
+        function loadItems() {
+            apiRequest({ accion: "getAllItems" })
+                .then(items => {
+                    renderInventory(items);
+                    if (!document.getElementById('id_registro').value) {
+                        document.getElementById('id').value = generateUniqueId();
+                    }
+                })
+                .catch(err => showStatus(err.message, true));
+        }
+        function cancelInlinePrice(idRegistro) {
+            const item = allItems.find(i => i.id_registro === idRegistro);
+            if (!item) return;
+
+            const box = document.getElementById(`price-box-${idRegistro}`);
+            if (!box) return;
+
+            const precioDisplay = item.precio !== '' ? `$${Number(item.precio).toFixed(2)}` : 'Sin precio';
+
+            box.innerHTML = `
+        <p class="m-card-price" onclick="startInlinePriceEdit('${item.id_registro}')">
+            ${escapeHtml(precioDisplay)}
+        </p>
+    `;
+        }
+
+        function saveInlinePrice(idRegistro) {
+            const item = allItems.find(i => i.id_registro === idRegistro);
+            const inputEl = document.getElementById(`inline-price-input-${idRegistro}`);
+            if (!item || !inputEl) return;
+
+            const rawVal = inputEl.value.trim();
+            const nuevoPrecio = rawVal !== '' ? parseFloat(rawVal) : '';
+
+            if (rawVal !== '' && isNaN(nuevoPrecio)) {
+                showStatus('Ingresa un precio válido.', true);
+                return;
+            }
+
+            inputEl.disabled = true;
+            showStatus(`Actualizando precio de "${item.nombre}"...`);
+
+            const payload = buildQuickUpdatePayload(item, { precio: nuevoPrecio });
+
+            apiRequest({ accion: "saveItem", payload })
+                .then(updatedItems => {
+                    renderInventory(updatedItems);
+                    showStatus('Precio actualizado correctamente.');
+                })
+                .catch(err => {
+                    inputEl.disabled = false;
+                    showStatus('Error al actualizar precio: ' + err.message, true);
+                });
+        }
+
+        // --- GENERADOR DE ID ---
+        function generateUniqueId() {
+            const numerosExistentes = new Set();
+
+            allItems.forEach(item => {
+                if (item.id) {
+                    const soloDigitos = String(item.id).replace(/\D/g, '');
+                    if (soloDigitos) numerosExistentes.add(parseInt(soloDigitos, 10));
+                }
+            });
+
+            if (numerosExistentes.size >= 999) {
+                showStatus('Advertencia: Se alcanzó el límite de 999 IDs únicos.', true);
+                return '';
+            }
+
+            let randomNum;
+            do {
+                randomNum = Math.floor(Math.random() * 999) + 1;
+            } while (numerosExistentes.has(randomNum));
+
+            const numeroFormateado = String(randomNum).padStart(3, '0');
+            return `LIZ-${numeroFormateado}`;
+        }
+
+        // --- RENDER INVENTARIO ---
+        function renderInventory(items) {
+            allItems = items || [];
+            updateCategoryDatalist();
+            applyInventoryFilters();
+        }
+
+        function renderFilteredLists(listaMostrada) {
+            const tbody = document.getElementById('desktopTableBody');
+            const mobileWrap = document.getElementById('mobileCardsBody');
+            const countBadge = document.getElementById('inventoryCount');
+
+            if (countBadge) {
+                countBadge.textContent =
+                    listaMostrada.length === allItems.length
+                        ? `${allItems.length}`
+                        : `${listaMostrada.length} / ${allItems.length}`;
+            }
+
+            if (allItems.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;">No hay productos registrados.</td></tr>';
+                mobileWrap.innerHTML = '<div style="text-align:center;color:#6b7280;padding:15px;">No hay productos registrados.</div>';
+                return;
+            }
+
+            if (listaMostrada.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;color:#6b7280;">No se encontraron productos.</td></tr>';
+                mobileWrap.innerHTML = '<div style="text-align:center;color:#6b7280;padding:15px;">No se encontraron productos.</div>';
+                return;
+            }
+
+            // --- TABLA DESKTOP ---
+            tbody.innerHTML = listaMostrada.map(item => {
+                const urls = item.imagenes ? item.imagenes.split(',').map(s => s.trim()).filter(Boolean) : [];
+                const imgsHtml = urls.map(u => `<img src="${u}" alt="foto">`).join('');
+                const isDisp = item.estado === 'Disponible';
+                const labelClass = isDisp ? 'is-disp' : 'is-agot';
+                const precioDisplay = item.precio !== '' ? `$${Number(item.precio).toFixed(2)}` : '-';
+
+                return `
+            <tr>
+                <td><strong>${escapeHtml(item.id)}</strong></td>
+                <td><div class="table-imgs">${imgsHtml || '<span style="color:#9ca3af;">Sin foto</span>'}</div></td>
+                <td>${escapeHtml(item.nombre)}</td>
+                <td>${escapeHtml(item.categoria)}</td>
+                <td><strong>${escapeHtml(precioDisplay)}</strong></td>
+                <td>
+                    <label class="status-toggle-wrap">
+                        <span class="status-toggle-label ${labelClass}">${escapeHtml(item.estado)}</span>
+                        <span class="switch">
+                            <input type="checkbox" ${isDisp ? 'checked' : ''} onchange="toggleItemStatus('${item.id_registro}', this)">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+                </td>
+                <td>
+                    <button class="btn-edit" onclick="editItem('${item.id_registro}')">Editar</button>
+                    <button class="btn-danger" onclick="confirmDelete('${item.id_registro}', '${escapeHtml(item.nombre)}')">Eliminar</button>
+                </td>
+            </tr>
+        `;
+            }).join('');
+
+            // --- TARJETAS MÓVILES ---
+            mobileWrap.innerHTML = listaMostrada.map(item => {
+                const urls = item.imagenes ? item.imagenes.split(',').map(s => s.trim()).filter(Boolean) : [];
+                const imgsHtml = urls.length > 0
+                    ? urls.map(u => `<img src="${u}" alt="foto">`).join('')
+                    : '<div style="width:52px;height:52px;background:#f3f4f6;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#9ca3af;">Sin foto</div>';
+
+                const isDisp = item.estado === 'Disponible';
+                const labelClass = isDisp ? 'is-disp' : 'is-agot';
+                const precioDisplay = item.precio !== '' ? `$${Number(item.precio).toFixed(2)}` : 'Sin precio';
+
+                return `
+            <div class="m-card">
+                <div class="m-card-top">
+                    <span class="m-card-id"># ${escapeHtml(item.id)}</span>
+                    <label class="status-toggle-wrap">
+                        <span class="status-toggle-label ${labelClass}">${escapeHtml(item.estado)}</span>
+                        <span class="switch">
+                            <input type="checkbox" ${isDisp ? 'checked' : ''} onchange="toggleItemStatus('${item.id_registro}', this)">
+                            <span class="slider"></span>
+                        </span>
+                    </label>
+                </div>
+
+                <div class="m-card-body">
+                    <div class="m-card-photos">${imgsHtml}</div>
+                    <div class="m-card-info">
+                        <p class="m-card-title">${escapeHtml(item.nombre)}</p>
+                        <p class="m-card-cat">${escapeHtml(item.categoria)}</p>
+
+                        <div class="inline-price-box" id="price-box-${item.id_registro}">
+                            <p class="m-card-price" onclick="startInlinePriceEdit('${item.id_registro}')">
+                                ${escapeHtml(precioDisplay)}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="m-card-actions">
+                    <button class="btn-edit" onclick="editItem('${item.id_registro}')">Editar</button>
+                    <button class="btn-danger" onclick="confirmDelete('${item.id_registro}', '${escapeHtml(item.nombre)}')">Eliminar</button>
+                </div>
+            </div>
+        `;
+            }).join('');
+        }
+
+        // --- IMÁGENES ---
+        document.getElementById('fileInput').addEventListener('change', async function (e) {
+            const files = Array.from(e.target.files);
+            if (!files.length) return;
+
+            showStatus('Procesando y comprimiendo imágenes...');
+
+            for (const file of files) {
+                const compressed = await compressImage(file, 1200, 0.82);
+                newCompressedFiles.push(compressed);
+            }
+
+            renderPreviews();
+            showStatus('Imágenes listas para subir.');
+            e.target.value = '';
+        });
+
+        function compressImage(file, maxWidth, quality) {
+            return new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        const canvas = document.createElement('canvas');
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxWidth) {
+                            height = Math.round((height * maxWidth) / width);
+                            width = maxWidth;
+                        }
+
+                        canvas.width = width;
+                        canvas.height = height;
+
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        resolve(canvas.toDataURL('image/webp', quality));
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function renderPreviews() {
+            const existBox = document.getElementById('existingImagesBox');
+            existBox.innerHTML = keptImages.map((img, idx) => `
+                                <div class="thumb-wrap">
+                                    <img src="${img.url}">
+                                    <button type="button" class="thumb-del" onclick="removeExistingImg(${idx})">&times;</button>
+                                </div>
+                            `).join('');
+
+            const newBox = document.getElementById('newImagesBox');
+            newBox.innerHTML = newCompressedFiles.map((b64, idx) => `
+                                <div class="thumb-wrap" style="border-color:#2563eb;">
+                                    <img src="${b64}">
+                                    <button type="button" class="thumb-del" onclick="removeNewImg(${idx})">&times;</button>
+                                </div>
+                            `).join('');
+        }
+
+        function removeExistingImg(idx) {
+            const removed = keptImages.splice(idx, 1)[0];
+            if (removed && removed.public_id) {
+                deletedPublicIds.push(removed.public_id);
+            }
+            renderPreviews();
+        }
+
+        function removeNewImg(idx) {
+            newCompressedFiles.splice(idx, 1);
+            renderPreviews();
+        }
+
+        // --- SUBMIT FORM ---
+        document.getElementById('itemForm').addEventListener('submit', function (e) {
+            e.preventDefault();
+            closeCategoryMenu();
+
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Guardando y subiendo fotos...';
+
+            showStatus('Sincronizando con Cloudinary y Google Sheets...');
+
+            const precioVal = document.getElementById('precio').value;
+
+            const payload = {
+                id_registro: document.getElementById('id_registro').value,
+                id: document.getElementById('id').value.trim(),
+                nombre: document.getElementById('nombre').value.trim(),
+                categoria: document.getElementById('categoria').value.trim(),
+                precio: precioVal !== '' ? parseFloat(precioVal) : '',
+                estado: document.getElementById('estado').value,
+                keptUrls: keptImages.map(i => i.url),
+                keptPublicIds: keptImages.map(i => i.public_id),
+                deletedPublicIds: deletedPublicIds,
+                newImagesBase64: newCompressedFiles
+            };
+
+            apiRequest({ accion: "saveItem", payload })
+                .then(updatedItems => {
+                    renderInventory(updatedItems);
+                    resetForm();
+                    showStatus('¡Cambios guardados correctamente!');
+                })
+                .catch(err => {
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Guardar Producto';
+                    showStatus('Error: ' + err.message, true);
+                });
+        });
+
+        // --- EDITAR ---
+        function editItem(idRegistro) {
+            const item = allItems.find(i => i.id_registro === idRegistro);
+            if (!item) return;
+
+            closeCategoryMenu();
+
+            document.getElementById('formTitle').textContent = 'Editando Producto: ' + item.nombre;
+            document.getElementById('id_registro').value = item.id_registro;
+            document.getElementById('id').value = item.id;
+            document.getElementById('nombre').value = item.nombre;
+            autoResizeNombre();
+            document.getElementById('categoria').value = item.categoria;
+            document.getElementById('precio').value = item.precio;
+            document.getElementById('estado').value = item.estado;
+
+            const urls = item.imagenes ? item.imagenes.split(',').map(s => s.trim()).filter(Boolean) : [];
+            const pubIds = item.cloudinary_public_id ? item.cloudinary_public_id.split(',').map(s => s.trim()).filter(Boolean) : [];
+
+            keptImages = urls.map((u, i) => ({ url: u, public_id: pubIds[i] || '' }));
+            deletedPublicIds = [];
+            newCompressedFiles = [];
+
+            renderPreviews();
+
+            document.getElementById('cancelBtn').style.display = 'inline-block';
+
+            if (window.innerWidth <= 768) {
+                document.getElementById('mainContainer').scrollTo({ top: 0, behavior: 'smooth' });
+            } else {
+                document.getElementById('formCard').scrollTo({ top: 0, behavior: 'smooth' });
+            }
+        }
+
+        // --- ELIMINAR ---
+        function confirmDelete(idRegistro, nombre) {
+            if (!confirm(`¿Seguro que deseas eliminar "${nombre}"? También se borrarán sus fotos de Cloudinary.`)) return;
+
+            showStatus('Eliminando registro e imágenes...');
+
+            apiRequest({ accion: "deleteItem", idRegistro })
+                .then(updatedItems => {
+                    renderInventory(updatedItems);
+
+                    if (!document.getElementById('id_registro').value) {
+                        document.getElementById('id').value = generateUniqueId();
+                    }
+
+                    showStatus('Registro eliminado por completo.');
+                })
+                .catch(err => showStatus('Error al eliminar: ' + err.message, true));
+        }
+
+        // --- RESET FORM ---
+        function resetForm() {
+            closeCategoryMenu();
+            document.getElementById('itemForm').reset();
+            nombreInput.style.height = 'auto';
+
+            document.getElementById('id_registro').value = '';
+            document.getElementById('formTitle').textContent = 'Agregar Nuevo Producto';
+            document.getElementById('cancelBtn').style.display = 'none';
+
+            const saveBtn = document.getElementById('saveBtn');
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Guardar Producto';
+
+            keptImages = [];
+            deletedPublicIds = [];
+            newCompressedFiles = [];
+
+            renderPreviews();
+            document.getElementById('id').value = generateUniqueId();
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+
+</body>
+
+</html>
